@@ -88,8 +88,8 @@ import time
 
 import requests
 import simplejson
-from future import standard_library, utils as future_utils
-
+from future import standard_library
+from future import utils as future_utils
 
 standard_library.install_aliases()
 
