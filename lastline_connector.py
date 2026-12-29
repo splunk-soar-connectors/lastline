@@ -28,7 +28,7 @@ import phantom.app as phantom
 import phantom.rules as phrules
 import requests
 from phantom.app import ActionResult, BaseConnector
-from phantom.vault import Vault as Vault
+from phantom.vault import Vault
 
 from lastline_consts import *
 from llmodule.analysis_apiclient import (
