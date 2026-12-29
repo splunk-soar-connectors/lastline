@@ -121,7 +121,12 @@ if __name__ == "__main__":
             raise Exception()
     except Exception:
         requests_version = "?"
-        print((f"Warning: Your version of requests ({requests_version}) might not be compatible with this module."), file=sys.stderr)
+        print(
+            (
+                f"Warning: Your version of requests ({requests_version}) might not be compatible with this module."
+            ),
+            file=sys.stderr,
+        )
         print("Officially supported are versions 2.2.x", file=sys.stderr)
 
 
@@ -196,7 +201,9 @@ class InvalidSubApiType(Error):
         self.sub_api_type = sub_api_type
 
     def __str__(self):
-        return "Invalid sub API '{}', expecting one of ({})".format(self.sub_api_type, ",".join(AnalysisClientBase.SUB_APIS))
+        return "Invalid sub API '{}', expecting one of ({})".format(
+            self.sub_api_type, ",".join(AnalysisClientBase.SUB_APIS)
+        )
 
 
 class InvalidFormat(Error):
@@ -209,7 +216,9 @@ class InvalidFormat(Error):
         self.format = requested_format
 
     def __str__(self):
-        return "Requested Invalid Format '{}', expecting one of ({})".format(self.format, ",".join(AnalysisClientBase.FORMATS))
+        return "Requested Invalid Format '{}', expecting one of ({})".format(
+            self.format, ",".join(AnalysisClientBase.FORMATS)
+        )
 
 
 class CommunicationError(Error):
@@ -498,7 +507,9 @@ def parse_datetime(d):
     try:
         return datetime.datetime.strptime(d, AnalysisClientBase.DATE_FMT)
     except ValueError:
-        raise ValueError("Date '{}' does not match format '{}'".format(d, "%Y-%m-%d[ %H:%M:%S[.%f]]'"))
+        raise ValueError(
+            "Date '{}' does not match format '{}'".format(d, "%Y-%m-%d[ %H:%M:%S[.%f]]'")
+        )
 
 
 def get_direction(is_download):
@@ -553,7 +564,9 @@ class TaskCompletion:
         """
         try:
             while True:
-                result = self.__analysis_client.get_completed_with_metadata(after=after, before=before)
+                result = self.__analysis_client.get_completed_with_metadata(
+                    after=after, before=before
+                )
 
                 data = result["data"]
                 tasks = data["tasks"]
@@ -562,7 +575,9 @@ class TaskCompletion:
                         yield CompletedTask(
                             task_uuid=task["task_uuid"],
                             score=task["score"],
-                            insufficient_task_input_errors=task.get("insufficient_task_input_errors"),
+                            insufficient_task_input_errors=task.get(
+                                "insufficient_task_input_errors"
+                            ),
                             resume_ts=parse_datetime(data["resume"]),
                         )
 
@@ -584,7 +599,9 @@ class TaskCompletion:
             # attributeError needed in case iteritems is missing (not a dict)
             # let's give it the trace of the original exception, so we know
             # what the specific problem is!
-            future_utils.raise_with_traceback(InvalidAnalysisAPIResponse("Unable to parse response to get_completed()"))
+            future_utils.raise_with_traceback(
+                InvalidAnalysisAPIResponse("Unable to parse response to get_completed()")
+            )
 
 
 class SubmissionTracker:
@@ -750,7 +767,11 @@ class MockSession:
                     if params:
                         data.update(params)
                 if self.__logger:
-                    self.__logger.debug("Rewrote GET %s to POST, moved %d GET args", url, len(params) if params else 0)
+                    self.__logger.debug(
+                        "Rewrote GET %s to POST, moved %d GET args",
+                        url,
+                        len(params) if params else 0,
+                    )
 
             # now embed the credentials
             for key, value in self.__credentials.items():
@@ -1140,11 +1161,17 @@ class AnalysisClientBase:
                 "download_agent": self._str_to_bytesio(download_agent),
                 "download_referer": self._str_to_bytesio(download_referer),
                 "download_request": self._str_to_bytesio(download_request),
-                "task_metadata": self._str_to_bytesio(simplejson.dumps(task_metadata)) if task_metadata else None,
+                "task_metadata": self._str_to_bytesio(simplejson.dumps(task_metadata))
+                if task_metadata
+                else None,
                 # NOTE: We enforce that the given collection is a unique list (set cannot be
                 # serialized). Further, if we are given an empty collection, we don't bother sending
                 # the json
-                "password_candidates": self._str_to_bytesio(simplejson.dumps(list(set(password_candidates)))) if password_candidates else None,
+                "password_candidates": self._str_to_bytesio(
+                    simplejson.dumps(list(set(password_candidates)))
+                )
+                if password_candidates
+                else None,
             }
         )
         return self._api_request(url, params, files=files, post=True, raw=raw, verify=verify)
@@ -1414,11 +1441,17 @@ class AnalysisClientBase:
                 "download_agent": self._str_to_bytesio(download_agent),
                 "download_referer": self._str_to_bytesio(download_referer),
                 "download_request": self._str_to_bytesio(download_request),
-                "task_metadata": self._str_to_bytesio(simplejson.dumps(task_metadata)) if task_metadata else None,
+                "task_metadata": self._str_to_bytesio(simplejson.dumps(task_metadata))
+                if task_metadata
+                else None,
                 # NOTE: We enforce that the given collection is a unique list (set cannot be
                 # serialized). Further, if we are given an empty collection, we don't bother sending
                 # the json
-                "password_candidates": self._str_to_bytesio(simplejson.dumps(list(set(password_candidates)))) if password_candidates else None,
+                "password_candidates": self._str_to_bytesio(
+                    simplejson.dumps(list(set(password_candidates)))
+                )
+                if password_candidates
+                else None,
             }
         )
         return self._api_request(url, params, files=files, post=True, raw=raw, verify=verify)
@@ -1469,7 +1502,12 @@ class AnalysisClientBase:
         :raises CommunicationError: Error contacting Lastline Analyst API.
         """
         url = self._build_url("analysis", ["submit", "download"])
-        params = {"md5": md5, "sha1": sha1, "download_ip": download_ip, "download_port": download_port}
+        params = {
+            "md5": md5,
+            "sha1": sha1,
+            "download_ip": download_ip,
+            "download_port": download_port,
+        }
         # using and-or-trick to convert to a StringIO if it is not None
         # this just wraps it into a file-like object
         files = {
@@ -1573,11 +1611,17 @@ class AnalysisClientBase:
 
         files = purge_none(
             {
-                "task_metadata": self._str_to_bytesio(simplejson.dumps(task_metadata)) if task_metadata is not None else None,
+                "task_metadata": self._str_to_bytesio(simplejson.dumps(task_metadata))
+                if task_metadata is not None
+                else None,
                 # NOTE: We enforce that the given collection is a unique list (set cannot be
                 # serialized). Further, if we are given an empty collection, we don't bother sending
                 # the json
-                "password_candidates": self._str_to_bytesio(simplejson.dumps(list(set(password_candidates)))) if password_candidates else None,
+                "password_candidates": self._str_to_bytesio(
+                    simplejson.dumps(list(set(password_candidates)))
+                )
+                if password_candidates
+                else None,
             }
         )
 
@@ -1639,7 +1683,9 @@ class AnalysisClientBase:
         # NOTE: This API request may return real HTTP status-codes (and errors)
         # directly when fetching IOC reports.
         try:
-            result = self._api_request(url, params, raw=raw, requested_format=requested_format, verify=verify)
+            result = self._api_request(
+                url, params, raw=raw, requested_format=requested_format, verify=verify
+            )
         except FailedRequestError as exc:
             status_code = str(exc.status_code())
 
@@ -1661,7 +1707,15 @@ class AnalysisClientBase:
 
         return result
 
-    def get_result_summary(self, uuid, raw=False, requested_format="json", score_only=False, verify=True, allow_datacenter_redirect=None):
+    def get_result_summary(
+        self,
+        uuid,
+        raw=False,
+        requested_format="json",
+        score_only=False,
+        verify=True,
+        allow_datacenter_redirect=None,
+    ):
         """
         Get result summary for a previously submitted analysis task.
 
@@ -1689,9 +1743,13 @@ class AnalysisClientBase:
         )
         if requested_format.lower() != "json":
             raw = True
-        return self._api_request(url, params, raw=raw, requested_format=requested_format, verify=verify)
+        return self._api_request(
+            url, params, raw=raw, requested_format=requested_format, verify=verify
+        )
 
-    def get_result_activities(self, uuid, raw=False, requested_format="json", verify=True, allow_datacenter_redirect=None):
+    def get_result_activities(
+        self, uuid, raw=False, requested_format="json", verify=True, allow_datacenter_redirect=None
+    ):
         """
         Get the behavior/activity information for a previously submitted
         analysis task.
@@ -1708,7 +1766,9 @@ class AnalysisClientBase:
         :raises AnalysisAPIError: Analysis API returns HTTP error or error code (and 'raw' not set)
         :raises CommunicationError: Error contacting Lastline Analyst API.
         """
-        url = self._build_url("analysis", ["get_result_activities"], requested_format=requested_format)
+        url = self._build_url(
+            "analysis", ["get_result_activities"], requested_format=requested_format
+        )
         params = purge_none(
             {
                 "uuid": uuid,
@@ -1717,9 +1777,19 @@ class AnalysisClientBase:
         )
         if requested_format.lower() != "json":
             raw = True
-        return self._api_request(url, params, raw=raw, requested_format=requested_format, verify=verify)
+        return self._api_request(
+            url, params, raw=raw, requested_format=requested_format, verify=verify
+        )
 
-    def get_report_activities(self, uuid, report_uuid, raw=False, requested_format="json", verify=True, allow_datacenter_redirect=None):
+    def get_report_activities(
+        self,
+        uuid,
+        report_uuid,
+        raw=False,
+        requested_format="json",
+        verify=True,
+        allow_datacenter_redirect=None,
+    ):
         """
         Get the behavior/activity information for a specific analysis report.
 
@@ -1737,7 +1807,9 @@ class AnalysisClientBase:
         :raises AnalysisAPIError: Analysis API returns HTTP error or error code (and 'raw' not set)
         :raises CommunicationError: Error contacting Lastline Analyst API.
         """
-        url = self._build_url("analysis", ["get_report_activities"], requested_format=requested_format)
+        url = self._build_url(
+            "analysis", ["get_report_activities"], requested_format=requested_format
+        )
         params = purge_none(
             {
                 "uuid": uuid,
@@ -1747,10 +1819,19 @@ class AnalysisClientBase:
         )
         if requested_format.lower() != "json":
             raw = True
-        return self._api_request(url, params, raw=raw, requested_format=requested_format, verify=verify)
+        return self._api_request(
+            url, params, raw=raw, requested_format=requested_format, verify=verify
+        )
 
     def get_result_artifact(
-        self, uuid, report_uuid, artifact_name, password_protected=None, raw=False, verify=True, allow_datacenter_redirect=None
+        self,
+        uuid,
+        report_uuid,
+        artifact_name,
+        password_protected=None,
+        raw=False,
+        verify=True,
+        allow_datacenter_redirect=None,
     ):
         """
         Get artifact generated by an analysis result for a previously
@@ -1815,7 +1896,15 @@ class AnalysisClientBase:
             raise InvalidArtifactError("The artifact is empty")
         return result
 
-    def get_report_artifact(self, uuid, report_uuid, artifact_name, password_protected=None, verify=True, allow_datacenter_redirect=None):
+    def get_report_artifact(
+        self,
+        uuid,
+        report_uuid,
+        artifact_name,
+        password_protected=None,
+        verify=True,
+        allow_datacenter_redirect=None,
+    ):
         """
         Get artifact generated by an analysis result for a previously
         submitted analysis task.
@@ -1866,7 +1955,9 @@ class AnalysisClientBase:
 
         return result
 
-    def query_task_artifact(self, uuid, artifact_name, raw=False, verify=True, allow_datacenter_redirect=None):
+    def query_task_artifact(
+        self, uuid, artifact_name, raw=False, verify=True, allow_datacenter_redirect=None
+    ):
         """
         Query if a specific task artifact is available for download.
 
@@ -1888,7 +1979,14 @@ class AnalysisClientBase:
         )
         return self._api_request(url, params, raw=raw, verify=verify)
 
-    def get_ioc_metadata(self, ioc_uuid, raw=False, requested_format="json", verify=True, allow_datacenter_redirect=None):
+    def get_ioc_metadata(
+        self,
+        ioc_uuid,
+        raw=False,
+        requested_format="json",
+        verify=True,
+        allow_datacenter_redirect=None,
+    ):
         """
         Get metadata about a previously generated IOC report by its UUID.
 
@@ -1904,7 +2002,9 @@ class AnalysisClientBase:
         :raises AnalysisAPIError: Analysis API returns HTTP error or error code (and 'raw' not set)
         :raises CommunicationError: Error contacting Lastline Analyst API.
         """
-        url = self._build_url("analysis", ["ioc", "get_ioc_metadata"], requested_format=requested_format)
+        url = self._build_url(
+            "analysis", ["ioc", "get_ioc_metadata"], requested_format=requested_format
+        )
         params = purge_none(
             {
                 "ioc_uuid": ioc_uuid,
@@ -1913,9 +2013,18 @@ class AnalysisClientBase:
         )
         if requested_format.lower() != "json":
             raw = True
-        return self._api_request(url, params, raw=raw, requested_format=requested_format, verify=verify)
+        return self._api_request(
+            url, params, raw=raw, requested_format=requested_format, verify=verify
+        )
 
-    def get_ioc_report(self, ioc_uuid, raw=False, requested_format="json", verify=True, allow_datacenter_redirect=None):
+    def get_ioc_report(
+        self,
+        ioc_uuid,
+        raw=False,
+        requested_format="json",
+        verify=True,
+        allow_datacenter_redirect=None,
+    ):
         """
         Get an IOC report by its UUID.
 
@@ -1931,7 +2040,9 @@ class AnalysisClientBase:
         :raises AnalysisAPIError: Analysis API returns HTTP error or error code (and 'raw' not set)
         :raises CommunicationError: Error contacting Lastline Analyst API.
         """
-        url = self._build_url("analysis", ["ioc", "get_ioc_report"], requested_format=requested_format)
+        url = self._build_url(
+            "analysis", ["ioc", "get_ioc_report"], requested_format=requested_format
+        )
         params = purge_none(
             {
                 "ioc_uuid": ioc_uuid,
@@ -1940,10 +2051,19 @@ class AnalysisClientBase:
         )
         if requested_format.lower() != "json":
             raw = True
-        return self._api_request(url, params, raw=raw, requested_format=requested_format, verify=verify)
+        return self._api_request(
+            url, params, raw=raw, requested_format=requested_format, verify=verify
+        )
 
     def create_ioc_from_result(
-        self, uuid, report_uuid=None, raw=False, requested_format="json", verify=True, report_version=None, allow_datacenter_redirect=None
+        self,
+        uuid,
+        report_uuid=None,
+        raw=False,
+        requested_format="json",
+        verify=True,
+        report_version=None,
+        allow_datacenter_redirect=None,
     ):
         """
         Get an IOC report by its UUID.
@@ -1961,7 +2081,9 @@ class AnalysisClientBase:
         :raises AnalysisAPIError: Analysis API returns HTTP error or error code (and 'raw' not set)
         :raises CommunicationError: Error contacting Lastline Analyst API.
         """
-        url = self._build_url("analysis", ["ioc", "create_ioc_from_result"], requested_format=requested_format)
+        url = self._build_url(
+            "analysis", ["ioc", "create_ioc_from_result"], requested_format=requested_format
+        )
         params = purge_none(
             {
                 "uuid": uuid,
@@ -1972,7 +2094,9 @@ class AnalysisClientBase:
         )
         if requested_format.lower() != "json":
             raw = True
-        return self._api_request(url, params, raw=raw, requested_format=requested_format, post=True, verify=verify)
+        return self._api_request(
+            url, params, raw=raw, requested_format=requested_format, post=True, verify=verify
+        )
 
     def get_network_iocs(self, uuid, raw=False, verify=True, allow_datacenter_redirect=None):
         """
@@ -2012,11 +2136,17 @@ class AnalysisClientBase:
                 if "urls" not in network_ioc["pcap_info"]:
                     network_ioc["pcap_info"]["urls"] = []
                 try:
-                    network_ioc_response.append(llpcap_apiclient.PcapInfoV2.from_json({"data": network_ioc["pcap_info"]}))
+                    network_ioc_response.append(
+                        llpcap_apiclient.PcapInfoV2.from_json({"data": network_ioc["pcap_info"]})
+                    )
                 except llpcap_apiclient.Error as err:
-                    raise InvalidAnalysisAPIResponse(f"malscape returns invalid network_ioc response: {err}")
+                    raise InvalidAnalysisAPIResponse(
+                        f"malscape returns invalid network_ioc response: {err}"
+                    )
         except KeyError as err:
-            raise InvalidAnalysisAPIResponse(f"malscape returns invalid network_ioc response: missing field {err}")
+            raise InvalidAnalysisAPIResponse(
+                f"malscape returns invalid network_ioc response: missing field {err}"
+            )
 
         return network_ioc_response
 
@@ -2282,7 +2412,17 @@ class AnalysisClientBase:
             # original FailedRequestError
             raise
 
-    def query_file_hash(self, hash_value=None, algorithm=None, block_size=None, md5=None, sha1=None, sha256=None, mmh3=None, raw=False):
+    def query_file_hash(
+        self,
+        hash_value=None,
+        algorithm=None,
+        block_size=None,
+        md5=None,
+        sha1=None,
+        sha256=None,
+        mmh3=None,
+        raw=False,
+    ):
         """
         Search for existing analysis results with the given file-hash.
 
@@ -2333,7 +2473,17 @@ class AnalysisClientBase:
         )
         return self._api_request(url, params, raw=raw)
 
-    def is_blocked_file_hash(self, hash_value=None, algorithm=None, block_size=None, md5=None, sha1=None, sha256=None, mmh3=None, raw=False):
+    def is_blocked_file_hash(
+        self,
+        hash_value=None,
+        algorithm=None,
+        block_size=None,
+        md5=None,
+        sha1=None,
+        sha256=None,
+        mmh3=None,
+        raw=False,
+    ):
         """
         Check if the given file-hash belongs to a malicious file and we have
         gathered enough information to block based on this (partial) hash.
@@ -2384,7 +2534,9 @@ class AnalysisClientBase:
         )
         return self._api_request(url, params, raw=raw)
 
-    def query_analysis_engine_tasks(self, analysis_engine_task_uuids, analysis_engine="analyst", raw=False):
+    def query_analysis_engine_tasks(
+        self, analysis_engine_task_uuids, analysis_engine="analyst", raw=False
+    ):
         """
         Provide a set of task UUIDs from an analysis engine (such as Analyst
         Scheduler) and find completed tasks that contain this analysis
@@ -2478,7 +2630,9 @@ class AnalysisClientBase:
         )
         return self._api_request(url, params, post=True, raw=raw)
 
-    def get_analysis_tags(self, uuid, raw=False, verify=True, allow_datacenter_redirect=None, requested_format="json"):
+    def get_analysis_tags(
+        self, uuid, raw=False, verify=True, allow_datacenter_redirect=None, requested_format="json"
+    ):
         """
         Get the analysis tags for an analysis task.
 
@@ -2507,9 +2661,13 @@ class AnalysisClientBase:
         )
         if requested_format.lower() != "json":
             raw = True
-        return self._api_request(url, params, raw=raw, verify=verify, requested_format=requested_format)
+        return self._api_request(
+            url, params, raw=raw, verify=verify, requested_format=requested_format
+        )
 
-    def get_child_tasks_recursively(self, uuid, raw=False, verify=True, allow_datacenter_redirect=None):
+    def get_child_tasks_recursively(
+        self, uuid, raw=False, verify=True, allow_datacenter_redirect=None
+    ):
         """
         Get all the child tasks recursively for the given task UUID.
 
@@ -2601,7 +2759,9 @@ class AnalysisClientBase:
 
         return self._api_request(url, params, post=True, raw=raw)
 
-    def add_untrusted_signer(self, signer_name, reputation, regexp_common_name=None, regexp_company_name=None, raw=False):
+    def add_untrusted_signer(
+        self, signer_name, reputation, regexp_common_name=None, regexp_company_name=None, raw=False
+    ):
         """
         Add untrusted signer information with negative reputation to database
 
@@ -2631,7 +2791,14 @@ class AnalysisClientBase:
         return self._api_request(url, params, post=True, raw=raw)
 
     def add_trusted_signer(
-        self, signer_name, reputation, file_stream, hash_type="sha1", regexp_common_name=None, regexp_company_name=None, raw=False
+        self,
+        signer_name,
+        reputation,
+        file_stream,
+        hash_type="sha1",
+        regexp_common_name=None,
+        regexp_company_name=None,
+        raw=False,
     ):
         """
         Adding trusted signer fingerprint to the database
@@ -2688,7 +2855,9 @@ class AnalysisClientBase:
         if md5_fingerprint and sha1_fingerprint:
             raise Error("Please don't provide both md5 and sha1 fingerprint")
 
-        params = purge_none({"md5_fingerprint": md5_fingerprint, "sha1_fingerprint": sha1_fingerprint})
+        params = purge_none(
+            {"md5_fingerprint": md5_fingerprint, "sha1_fingerprint": sha1_fingerprint}
+        )
 
         return self._api_request(url, params, post=True, raw=raw)
 
@@ -2709,7 +2878,9 @@ class AnalysisClientBase:
 
         return self._api_request(url, params, post=True, raw=raw)
 
-    def get_mitre_attack_info(self, mitre_technique_ids=None, mitre_tactic_ids=None, raw=False, verify=True):
+    def get_mitre_attack_info(
+        self, mitre_technique_ids=None, mitre_tactic_ids=None, raw=False, verify=True
+    ):
         """
         From a list of mitre technique or tactic ids, get the information for each ID passed in
 
@@ -2825,7 +2996,9 @@ class AnalysisClientBase:
         )
         return self._api_request(url, params, post=True)
 
-    def delete_av_detection_score(self, av_product_name, llfile_class_name, av_class_name=None, av_family_name=None):
+    def delete_av_detection_score(
+        self, av_product_name, llfile_class_name, av_class_name=None, av_family_name=None
+    ):
         """
         Remove an av detection score suppressor entry in the DB
 
@@ -2868,7 +3041,17 @@ class AnalysisClientBase:
         )
         return self._api_request(url, params, post=True)
 
-    def _api_request(self, url, params=None, files=None, timeout=None, post=False, raw=False, requested_format="json", verify=True):
+    def _api_request(
+        self,
+        url,
+        params=None,
+        files=None,
+        timeout=None,
+        post=False,
+        raw=False,
+        requested_format="json",
+        verify=True,
+    ):
         """
         Send an API request and return the results.
 
@@ -3233,7 +3416,15 @@ class AnalysisClientBase:
         url = self._build_url("authentication", ["ping"])
         return self._api_request(url, raw=raw, verify=verify)
 
-    def is_risky_analysis_artifact(self, report_uuid, artifact_name, task_uuid=None, raw=False, verify=True, allow_datacenter_redirect=None):
+    def is_risky_analysis_artifact(
+        self,
+        report_uuid,
+        artifact_name,
+        task_uuid=None,
+        raw=False,
+        verify=True,
+        allow_datacenter_redirect=None,
+    ):
         """
         Check if the artifact can potentially be malicious using the artifact information.
 
@@ -3479,7 +3670,17 @@ class AnalysisClient(AnalysisClientBase):
                 file_stream = file_object
             file_stream.seek(stream_position)
 
-    def _api_request(self, url, params=None, files=None, timeout=None, post=False, raw=False, requested_format="json", verify=True):
+    def _api_request(
+        self,
+        url,
+        params=None,
+        files=None,
+        timeout=None,
+        post=False,
+        raw=False,
+        requested_format="json",
+        verify=True,
+    ):
         # first, perform authentication, if we have no session
         if not self.__session:
             self._login()
@@ -3563,7 +3764,9 @@ class AnalysisClient(AnalysisClientBase):
             response_data = response.content
 
             try:
-                response_result = self._process_response_page(response_data, raw, requested_format, disposition)
+                response_result = self._process_response_page(
+                    response_data, raw, requested_format, disposition
+                )
             except AuthenticationError:
                 self._logout()
 
@@ -3578,7 +3781,9 @@ class AnalysisClient(AnalysisClientBase):
                     raise AuthenticationError(f"login failed for {self.MAX_LOGIN_ATTEMPTS} times")
 
                 if self.__logger:
-                    self.__logger.warning("attempting to restore connection for %d time", login_attempt)
+                    self.__logger.warning(
+                        "attempting to restore connection for %d time", login_attempt
+                    )
                 self._login()
                 self._restore_stream_positions(stream_positions, files)
                 login_attempt += 1
@@ -3796,7 +4001,17 @@ class SubmittedURLTask(SubmittedTask):
     Representation of a URL task that was submitted
     """
 
-    def __init__(self, url, task_uuid, referer=None, score=None, error=None, error_exception=None, submission_timestamp=None, expires=None):
+    def __init__(
+        self,
+        url,
+        task_uuid,
+        referer=None,
+        score=None,
+        error=None,
+        error_exception=None,
+        submission_timestamp=None,
+        expires=None,
+    ):
         """
         :param url: The URL that was submitted
         :type url: `str`
@@ -3847,7 +4062,14 @@ class ExportedReport:
     Representation of a report that was exported
     """
 
-    def __init__(self, task_uuid, report_uuid=None, report_stream=None, export_timestamp=None, export_error=None):
+    def __init__(
+        self,
+        task_uuid,
+        report_uuid=None,
+        report_stream=None,
+        export_timestamp=None,
+        export_error=None,
+    ):
         """
         :param str task_uuid: Unique identifier for the task that was exported
         :param str|None report_uuid: Unique identifier for the exported report
@@ -4005,7 +4227,13 @@ class SubmissionHelper:
             mime_type = kwargs.pop("mime_type")
         except KeyError:
             mime_type = None
-        self.__logger.info("Submitting file %s (md5=%s, sha1=%s, sha256=%s)", filename or "<unnamed>", file_md5, file_sha1, file_sha256)
+        self.__logger.info(
+            "Submitting file %s (md5=%s, sha1=%s, sha256=%s)",
+            filename or "<unnamed>",
+            file_md5,
+            file_sha1,
+            file_sha256,
+        )
         result_data = None
         task_uuid = None
         submission_timestamp = None
@@ -4048,7 +4276,12 @@ class SubmissionHelper:
                 # we are handling this error, and it's not a bug in the code, so
                 # logged just as warning
                 self.__logger.warning(
-                    "Submitting file %s (md5=%s, sha1=%s, sha256=%s) failed: %s", filename or "<unnamed>", file_md5, file_sha1, file_sha256, err2
+                    "Submitting file %s (md5=%s, sha1=%s, sha256=%s) failed: %s",
+                    filename or "<unnamed>",
+                    file_md5,
+                    file_sha1,
+                    file_sha256,
+                    err2,
                 )
 
                 error = str(err2)
@@ -4146,7 +4379,9 @@ class SubmissionHelper:
         error_exception = None
         expires = None
         try:
-            result_data = self.__analysis_client.submit_url(url=url, full_report_score=ANALYSIS_API_NO_REPORT_DETAILS, **kwargs)["data"]
+            result_data = self.__analysis_client.submit_url(
+                url=url, full_report_score=ANALYSIS_API_NO_REPORT_DETAILS, **kwargs
+            )["data"]
         except AnalysisAPIError as err:
             # we are handling this error, and it's not a bug in the code, so
             # logged just as warning
@@ -4183,7 +4418,11 @@ class SubmissionHelper:
         )
 
     def submit_file_streams_and_wait_for_completion(
-        self, file_streams, wait_completion_interval_seconds=15, wait_completion_max_seconds=None, **kwargs
+        self,
+        file_streams,
+        wait_completion_interval_seconds=15,
+        wait_completion_max_seconds=None,
+        **kwargs,
     ):
         """
         Submit a list of files and wait for completion: For each file, submit
@@ -4229,7 +4468,11 @@ class SubmissionHelper:
         return results
 
     def submit_filenames_and_wait_for_completion(
-        self, filenames, wait_completion_interval_seconds=15, wait_completion_max_seconds=None, **kwargs
+        self,
+        filenames,
+        wait_completion_interval_seconds=15,
+        wait_completion_max_seconds=None,
+        **kwargs,
     ):
         """
         Submit a list of files and wait for completion: For each file, submit
@@ -4279,7 +4522,9 @@ class SubmissionHelper:
             for file_stream in file_streams:
                 file_stream.close()
 
-    def submit_urls_and_wait_for_completion(self, urls, wait_completion_interval_seconds=15, wait_completion_max_seconds=None, **kwargs):
+    def submit_urls_and_wait_for_completion(
+        self, urls, wait_completion_interval_seconds=15, wait_completion_max_seconds=None, **kwargs
+    ):
         """
         Submit a list of URLs and wait for completion: For each URL, submit
         the URL for analysis, wait for completion, and retrieve results.
@@ -4319,7 +4564,12 @@ class SubmissionHelper:
         return results
 
     def wait_for_completion_of_submission(
-        self, submission, start_timestamp, wait_completion_interval_seconds=15, wait_completion_max_seconds=None, verify=True
+        self,
+        submission,
+        start_timestamp,
+        wait_completion_interval_seconds=15,
+        wait_completion_max_seconds=None,
+        verify=True,
     ):
         """
         Wait for completion of a given tasks.
@@ -4352,7 +4602,12 @@ class SubmissionHelper:
         )
 
     def wait_for_completion(
-        self, submissions, start_timestamp, wait_completion_interval_seconds=15, wait_completion_max_seconds=None, verify=True
+        self,
+        submissions,
+        start_timestamp,
+        wait_completion_interval_seconds=15,
+        wait_completion_max_seconds=None,
+        verify=True,
     ):
         """
         Wait for completion of a given dictionary of tasks.
@@ -4401,17 +4656,26 @@ class SubmissionHelper:
         :raises CommunicationError: If num retries expired.
         """
         if num_retries is None:
-            self.__logger.warning("Communication Error - retry sending request. UNLIMITED times left.")
+            self.__logger.warning(
+                "Communication Error - retry sending request. UNLIMITED times left."
+            )
         elif num_retries > 0:
             num_retries -= 1
-            self.__logger.warning("Communication Error - retry sending request. %d times left.", num_retries)
+            self.__logger.warning(
+                "Communication Error - retry sending request. %d times left.", num_retries
+            )
         else:
             self.__logger.warning("Communication error: %s", e)
             raise e
         return num_retries
 
     def yield_completed_tasks(
-        self, submissions, start_timestamp, wait_completion_interval_seconds=15, wait_completion_max_seconds=None, verify=True
+        self,
+        submissions,
+        start_timestamp,
+        wait_completion_interval_seconds=15,
+        wait_completion_max_seconds=None,
+        verify=True,
     ):
         """
         Returns a generator, which gives completed tasks as soon as they are
@@ -4453,7 +4717,9 @@ class SubmissionHelper:
             if result.task_uuid is not None and not result.is_complete()
         }
         if not missing_results:
-            self.__logger.info("No need to wait for completion for any of %d submissions", len(submissions))
+            self.__logger.info(
+                "No need to wait for completion for any of %d submissions", len(submissions)
+            )
             return
         self.__logger.info(
             "Waiting for completion of %d/%d submissions",
@@ -4462,18 +4728,28 @@ class SubmissionHelper:
         )
 
         start_completion_time = time.time()
-        end_completion_time = start_completion_time + wait_completion_max_seconds if wait_completion_max_seconds is not None else None
+        end_completion_time = (
+            start_completion_time + wait_completion_max_seconds
+            if wait_completion_max_seconds is not None
+            else None
+        )
         # Number of times to re-sending request
         num_retries = self.__num_retries
         while missing_results:
-            waiting_task_uuids = list(missing_results.keys())[: SubmissionHelper.MAX_WAITING_TASK_UUIDS_NUM]
+            waiting_task_uuids = list(missing_results.keys())[
+                : SubmissionHelper.MAX_WAITING_TASK_UUIDS_NUM
+            ]
             if len(missing_results) > SubmissionHelper.MAX_WAITING_TASK_UUIDS_NUM:
                 waiting_tasks = "{},...".format(",".join(waiting_task_uuids))
             else:
                 waiting_tasks = ",".join(waiting_task_uuids)
-            self.__logger.debug("Waiting for completion of %d submissions: %s", len(missing_results), waiting_tasks)
+            self.__logger.debug(
+                "Waiting for completion of %d submissions: %s", len(missing_results), waiting_tasks
+            )
             try:
-                completed_data = self.__analysis_client.get_completed(after=start_timestamp, verify=verify, include_score=True)["data"]
+                completed_data = self.__analysis_client.get_completed(
+                    after=start_timestamp, verify=verify, include_score=True
+                )["data"]
             # only ignore the communication error and resending the request
             except CommunicationError as e:
                 num_retries = self.__handle_communication_error(e, num_retries)
@@ -4513,7 +4789,9 @@ class SubmissionHelper:
             if end_completion_time is not None:
                 now = time.time()
                 if now >= end_completion_time:
-                    self.__logger.warning("Waiting for completion of %d submissions timed out", len(missing_results))
+                    self.__logger.warning(
+                        "Waiting for completion of %d submissions timed out", len(missing_results)
+                    )
                     raise WaitResultTimeout()
                 # make sure we only sleep as long as we have time left before
                 # the timeout
@@ -4571,9 +4849,13 @@ class SubmissionHelper:
                 yield ExportedReport(task_uuid, export_error=error)
 
         # Now that the exports are initiated, yield them as they complete
-        yield from self.yield_exported_reports(report_uuids, resume_after_report_uuid, sleep_interval_seconds=sleep_interval_seconds)
+        yield from self.yield_exported_reports(
+            report_uuids, resume_after_report_uuid, sleep_interval_seconds=sleep_interval_seconds
+        )
 
-    def yield_exported_reports(self, submitted_report_uuids, resume_after_report_uuid, sleep_interval_seconds=15):
+    def yield_exported_reports(
+        self, submitted_report_uuids, resume_after_report_uuid, sleep_interval_seconds=15
+    ):
         """
         Yield exported reports as they become available for download.
 
@@ -4596,7 +4878,9 @@ class SubmissionHelper:
         )
         while submitted_report_uuids:
             try:
-                reports = self.__analysis_client.get_completed_exported_reports(resume_after_report_uuid)["data"]["available_reports"]
+                reports = self.__analysis_client.get_completed_exported_reports(
+                    resume_after_report_uuid
+                )["data"]["available_reports"]
             except CommunicationError as e:
                 num_retries = self.__handle_communication_error(e, num_retries)
             else:
@@ -4609,7 +4893,11 @@ class SubmissionHelper:
                         export_error = report.get("export_error")
                         if export_error is not None:
                             # The report could not be exported, so don't even try to fetch it
-                            self.__logger.debug("report %s not available, export failed: %s", report_uuid, export_error)
+                            self.__logger.debug(
+                                "report %s not available, export failed: %s",
+                                report_uuid,
+                                export_error,
+                            )
                             exported_report = ExportedReport(
                                 task_uuid,
                                 report_uuid=report_uuid,
@@ -4635,7 +4923,9 @@ class SubmissionHelper:
                             num_retries = self.__num_retries
                             resume_after_report_uuid = report_uuid
                     else:
-                        self.__logger.debug("not yielding report %s, not in submission list", report_uuid)
+                        self.__logger.debug(
+                            "not yielding report %s, not in submission list", report_uuid
+                        )
             if submitted_report_uuids:
                 self.__logger.info(
                     "Sleeping %ds for completion of %d exported reports (%s ...)",
@@ -4681,7 +4971,9 @@ class QueryHelper:
         :returns: A file-stream if the file is available, otherwise None
         :rtype: NamedStringIO
         """
-        results = self.__analysis_client.get_result(uuid=task_uuid, full_report_score=ANALYSIS_API_NO_REPORT_DETAILS)
+        results = self.__analysis_client.get_result(
+            uuid=task_uuid, full_report_score=ANALYSIS_API_NO_REPORT_DETAILS
+        )
         try:
             reports = results["data"]["reports"]
         except KeyError:
@@ -4705,7 +4997,9 @@ class QueryHelper:
                     return stream
         return None
 
-    def download_analysis_subject_by_file_hash(self, md5=None, sha1=None, sha256=None, password_protected=None):
+    def download_analysis_subject_by_file_hash(
+        self, md5=None, sha1=None, sha256=None, password_protected=None
+    ):
         """
         Helper method for checking if a file is available for download
 
@@ -4834,18 +5128,28 @@ class AnalyzeHelper:
             ping_successful = True
             self._client.completed(after=datetime.datetime.now())
         except requests.ConnectionError as err:
-            self._logger.error("Failed to connect to API server at %s, please make sure the API server is reachable: %s", self._url, err)
+            self._logger.error(
+                "Failed to connect to API server at %s, please make sure the API server is reachable: %s",
+                self._url,
+                err,
+            )
             return False
         except ssl.SSLError as err:
             self._logger.error("Failed to verify SSL certificate for API at %s: %s", self._url, err)
             return False
         except AnalysisAPIError as err:
             if err.error_code == ANALYSIS_API_INVALID_CREDENTIALS:
-                self._logger.error("Invalid credentials for %s: failed to authenticate to API server", self._url)
+                self._logger.error(
+                    "Invalid credentials for %s: failed to authenticate to API server", self._url
+                )
             elif ping_successful:
                 # if we're partly successful, give the user a bit more information what could be the
                 # problem
-                self._logger.error("API Credentials used for %s don't allow required functionality:%s", self._url, err)
+                self._logger.error(
+                    "API Credentials used for %s don't allow required functionality:%s",
+                    self._url,
+                    err,
+                )
             else:
                 self._logger.error("Failed to communicate with API at %s: %s", self._url, err)
             return False

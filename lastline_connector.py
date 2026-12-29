@@ -31,7 +31,11 @@ from phantom.app import ActionResult, BaseConnector
 from phantom.vault import Vault as Vault
 
 from lastline_consts import *
-from llmodule.analysis_apiclient import ANALYSIS_API_NO_RESULT_FOUND, AnalysisAPIError, AnalysisClient
+from llmodule.analysis_apiclient import (
+    ANALYSIS_API_NO_RESULT_FOUND,
+    AnalysisAPIError,
+    AnalysisClient,
+)
 
 
 class LastlineConnector(BaseConnector):
@@ -54,13 +58,21 @@ class LastlineConnector(BaseConnector):
     def initialize(self):
         config = self.get_config()
         self._client = AnalysisClient(
-            config["base_url"], config["license_key"], config["api_token"], verify_ssl=config.get("verify_server_cert", True)
+            config["base_url"],
+            config["license_key"],
+            config["api_token"],
+            verify_ssl=config.get("verify_server_cert", True),
         )
         self._account_name = config.get("account_username")
         self._report_url = config.get("report_url", "https://user.lastline.com").rstrip("/")
         parsed_report_url = urlparse(self._report_url)
-        if parsed_report_url.scheme.lower() not in {"http", "https"} or not parsed_report_url.netloc:
-            return self.set_status(phantom.APP_ERROR, "Report URL must be an absolute HTTP or HTTPS URL")
+        if (
+            parsed_report_url.scheme.lower() not in {"http", "https"}
+            or not parsed_report_url.netloc
+        ):
+            return self.set_status(
+                phantom.APP_ERROR, "Report URL must be an absolute HTTP or HTTPS URL"
+            )
         self._results_url_template = "{}{}".format(self._report_url, "/portal#/analyst/task/{}")
 
         return phantom.APP_SUCCESS
@@ -111,7 +123,10 @@ class LastlineConnector(BaseConnector):
             pass
 
         if malicious_activity:
-            malicious_activity = [{"type": x.split(":")[0], "description": x.split(":")[1]} for x in malicious_activity]
+            malicious_activity = [
+                {"type": x.split(":")[0], "description": x.split(":")[1]}
+                for x in malicious_activity
+            ]
             report["malicious_activity"] = malicious_activity
 
         threat = None
@@ -151,7 +166,12 @@ class LastlineConnector(BaseConnector):
         timeout = int(config.get(LASTLINE_JSON_POLL_TIMEOUT_SECS, LASTLINE_MAX_TIMEOUT_DEF_SECS))
 
         if timeout < LASTLINE_SLEEP_SECS:
-            return (action_result.set_status(phantom.APP_ERROR, f"Please specify timeout greater than {LASTLINE_SLEEP_SECS}"), None)
+            return (
+                action_result.set_status(
+                    phantom.APP_ERROR, f"Please specify timeout greater than {LASTLINE_SLEEP_SECS}"
+                ),
+                None,
+            )
 
         max_polling_attempts = timeout / LASTLINE_SLEEP_SECS
 
@@ -169,10 +189,14 @@ class LastlineConnector(BaseConnector):
                 self.debug_print("Got AnalysisAPIError exception:", str(e))
                 no_result_found = bool(e.error_code == ANALYSIS_API_NO_RESULT_FOUND)
                 if not no_result_found:
-                    return action_result.set_status(phantom.APP_ERROR, LASTLINE_ERROR_GETTING_REPORT, e), None
+                    return action_result.set_status(
+                        phantom.APP_ERROR, LASTLINE_ERROR_GETTING_REPORT, e
+                    ), None
             except Exception as e:
                 self.debug_print("Got Exception: ", e)
-                return action_result.set_status(phantom.APP_ERROR, LASTLINE_ERROR_GETTING_REPORT, e), None
+                return action_result.set_status(
+                    phantom.APP_ERROR, LASTLINE_ERROR_GETTING_REPORT, e
+                ), None
 
             if report:
                 self._update_report(response, report)
@@ -202,9 +226,20 @@ class LastlineConnector(BaseConnector):
                 subj_id = entry.get("overview", {}).get("process", {}).get("analysis_subject_id")
                 this_id = entry.get("overview", {}).get("id")
                 if subj_id == this_id:
-                    target = entry.get("process", {}).get("executable", {}).get("static_pe_information", {}).get("original_filename")
+                    target = (
+                        entry.get("process", {})
+                        .get("executable", {})
+                        .get("static_pe_information", {})
+                        .get("original_filename")
+                    )
                     if not target:
-                        target = entry.get("overview", {}).get("process", {}).get("executable", {}).get("filename", "").split("\\")[-1]
+                        target = (
+                            entry.get("overview", {})
+                            .get("process", {})
+                            .get("executable", {})
+                            .get("filename", "")
+                            .split("\\")[-1]
+                        )
             except Exception as e:
                 self.debug_print("Handled File Exception: ", e)
             return "file", "Unknown"
@@ -216,7 +251,14 @@ class LastlineConnector(BaseConnector):
 
         analysis_type, target = self._get_target(report)
 
-        action_result.update_summary({TASK_ID_KEY: task_id, RESULTS_URL_KEY: result_url, SUMMARY_TYPE_KEY: analysis_type, TARGET_KEY: target})
+        action_result.update_summary(
+            {
+                TASK_ID_KEY: task_id,
+                RESULTS_URL_KEY: result_url,
+                SUMMARY_TYPE_KEY: analysis_type,
+                TARGET_KEY: target,
+            }
+        )
 
         if "score" in report:
             action_result.update_summary({"score": report["score"]})
@@ -232,7 +274,9 @@ class LastlineConnector(BaseConnector):
                 return action_result.get_status()
 
             if not report:
-                return action_result.set_status(phantom.APP_ERROR, LASTLINE_POLL_TIMEOUT.format(task_id))
+                return action_result.set_status(
+                    phantom.APP_ERROR, LASTLINE_POLL_TIMEOUT.format(task_id)
+                )
 
         ret_val = self._update_report_summary(report, action_result, task_id)
 
@@ -246,7 +290,9 @@ class LastlineConnector(BaseConnector):
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
 
         task_id = param[TASK_ID_KEY]
-        action_result.update_summary({TASK_ID_KEY: task_id, RESULTS_URL_KEY: self._results_url_template.format(task_id)})
+        action_result.update_summary(
+            {TASK_ID_KEY: task_id, RESULTS_URL_KEY: self._results_url_template.format(task_id)}
+        )
 
         return self._poll_task_parse_report(task_id, action_result)
 
@@ -257,14 +303,24 @@ class LastlineConnector(BaseConnector):
         data = response.get("data")
 
         if not data:
-            return action_result.set_status(phantom.APP_ERROR, "Data key not found in response. API failed"), None, None
+            return (
+                action_result.set_status(
+                    phantom.APP_ERROR, "Data key not found in response. API failed"
+                ),
+                None,
+                None,
+            )
 
         # Check for errors, if present then the call failed
         errors = data.get("errors")
 
         if errors:
             errors = ". ".join(errors)
-            return (action_result.set_status(phantom.APP_ERROR, f"API failed. Error: {errors}"), None, None)
+            return (
+                action_result.set_status(phantom.APP_ERROR, f"API failed. Error: {errors}"),
+                None,
+                None,
+            )
 
         # now check for success status
         if response.get("success") != 1:
@@ -298,7 +354,9 @@ class LastlineConnector(BaseConnector):
         task_start_time = datetime.utcnow()
 
         try:
-            response = self._client.submit_url(param["url"], push_to_portal_account=self._account_name)
+            response = self._client.submit_url(
+                param["url"], push_to_portal_account=self._account_name
+            )
         except Exception as e:
             return action_result.set_status(phantom.APP_ERROR, LASTLINE_ERROR_SUBMIT_URL, e)
 
@@ -366,12 +424,18 @@ class LastlineConnector(BaseConnector):
         try:
             payload = open(file_info["path"], "rb")
         except:
-            return action_result.set_status(phantom.APP_ERROR, f'File not found in vault ("{vault_id}")')
+            return action_result.set_status(
+                phantom.APP_ERROR, f'File not found in vault ("{vault_id}")'
+            )
 
         # Submit it to the cloud
         try:
             response = self._client.submit_file(
-                payload, bypass_cache=force_analysis, delete_after_analysis=None, filename=filename, push_to_portal_account=self._account_name
+                payload,
+                bypass_cache=force_analysis,
+                delete_after_analysis=None,
+                filename=filename,
+                push_to_portal_account=self._account_name,
             )
         except Exception as e:
             return action_result.set_status(phantom.APP_ERROR, str(e))
@@ -407,7 +471,12 @@ class LastlineConnector(BaseConnector):
 
         if timeout < LASTLINE_SLEEP_SECS:
             self.save_progress(LASTLINE_ERROR_CONNECTIVITY_TEST)
-            return (self.set_status(phantom.APP_ERROR, f"Please specify timeout greater than {LASTLINE_SLEEP_SECS}"), None)
+            return (
+                self.set_status(
+                    phantom.APP_ERROR, f"Please specify timeout greater than {LASTLINE_SLEEP_SECS}"
+                ),
+                None,
+            )
         sha256_hash = hashlib.sha256(random_string.encode("utf-8")).hexdigest()
 
         self.save_progress(LASTLINE_GENERATED_RANDOM_HASH, gen_hash=sha256_hash)
@@ -437,7 +506,9 @@ class LastlineConnector(BaseConnector):
         if phantom.is_fail(ret_val):
             return action_result.get_status()
         if not report:
-            return action_result.set_status(phantom.APP_ERROR, LASTLINE_POLL_TIMEOUT.format(task_id))
+            return action_result.set_status(
+                phantom.APP_ERROR, LASTLINE_POLL_TIMEOUT.format(task_id)
+            )
 
         if "analysis_metadata" not in report or not isinstance(report["analysis_metadata"], list):
             return action_result.set_status(phantom.APP_ERROR, "No analysis metadata in report")
@@ -448,7 +519,9 @@ class LastlineConnector(BaseConnector):
             if artifact_name in artifact_names:
                 artifact_names = [artifact_name]
             else:
-                error_message = f"Requested artifact not found, report provides: {', '.join(artifact_names)}"
+                error_message = (
+                    f"Requested artifact not found, report provides: {', '.join(artifact_names)}"
+                )
                 self.save_progress(error_message)
                 action_result.add_data({"error": error_message})
                 return action_result.set_status(phantom.APP_ERROR, error_message)
@@ -471,7 +544,9 @@ class LastlineConnector(BaseConnector):
 
             downloaded_files.add(file_name)
             summary[VAULT_ARTIFACTS_TOTAL_KEY] = summary[VAULT_ARTIFACTS_TOTAL_KEY] + 1
-            artifact_result = self._client.get_report_artifact(task_id, report["uuid"], file_name, artifact_password)
+            artifact_result = self._client.get_report_artifact(
+                task_id, report["uuid"], file_name, artifact_password
+            )
             artifact_value = artifact_result.getvalue()
             report_subject = ""
             try:
@@ -480,14 +555,18 @@ class LastlineConnector(BaseConnector):
                     artifact["url"] = url
                     report_subject = "".join(e if e.isalnum() else "_" for e in url)
                 if "analysis_subjects" in report:
-                    source_file = report["analysis_subjects"][0]["process"]["arguments"].split("\\")[-1]
+                    source_file = report["analysis_subjects"][0]["process"]["arguments"].split(
+                        "\\"
+                    )[-1]
                     artifact["source_file"] = source_file
                     report_subject = source_file
             except:
                 pass
 
             file_name = f"{report_subject}_{task_id}_{self.get_app_run_id()}_{file_name}"
-            vault_response = Vault.create_attachment(artifact_value, container_id, file_name=file_name)
+            vault_response = Vault.create_attachment(
+                artifact_value, container_id, file_name=file_name
+            )
             artifact.update(vault_response)
             artifact["task_id"] = task_id
             artifact["name"] = file_name
@@ -504,7 +583,9 @@ class LastlineConnector(BaseConnector):
         action_result.update_summary(summary)
 
         if summary[VAULT_ARTIFACTS_STORED_KEY] == summary[VAULT_ARTIFACTS_TOTAL_KEY]:
-            return action_result.set_status(phantom.APP_SUCCESS, "All artifacts stored successfully")
+            return action_result.set_status(
+                phantom.APP_SUCCESS, "All artifacts stored successfully"
+            )
         else:
             return action_result.set_status(phantom.APP_ERROR, "Some Artifacts could not be stored")
 
@@ -542,7 +623,9 @@ if __name__ == "__main__":
     argparser.add_argument("input_test_json", help="Input Test JSON file")
     argparser.add_argument("-u", "--username", help="username", required=False)
     argparser.add_argument("-p", "--password", help="password", required=False)
-    argparser.add_argument("-v", "--verify", action="store_true", help="verify", required=False, default=False)
+    argparser.add_argument(
+        "-v", "--verify", action="store_true", help="verify", required=False, default=False
+    )
 
     args = argparser.parse_args()
     session_id = None
@@ -575,7 +658,13 @@ if __name__ == "__main__":
             headers["Referer"] = login_url
 
             print("Logging into Platform to get the session id")
-            r2 = requests.post(login_url, verify=verify, timeout=LASTLINE_DEFAULT_TIMEOUT, data=data, headers=headers)
+            r2 = requests.post(
+                login_url,
+                verify=verify,
+                timeout=LASTLINE_DEFAULT_TIMEOUT,
+                data=data,
+                headers=headers,
+            )
             session_id = r2.cookies["sessionid"]
         except Exception as e:
             print("Unable to get session id from the platform. Error: " + str(e))

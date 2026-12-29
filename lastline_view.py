@@ -36,7 +36,9 @@ def parse_report(report):
     for subject in ana_subjects:
         file_name = None
         try:
-            file_name = subject["overview"]["process"]["executable"]["static_pe_information"]["original_filename"]
+            file_name = subject["overview"]["process"]["executable"]["static_pe_information"][
+                "original_filename"
+            ]
         except:
             pass
 
@@ -71,7 +73,11 @@ def parse_report(report):
 
 
 def get_ctx_result(result):
-    ctx_result = {"summary": result.get_summary(), "param": result.get_param(), "status": result.get_status()}
+    ctx_result = {
+        "summary": result.get_summary(),
+        "param": result.get_param(),
+        "status": result.get_status(),
+    }
 
     if not ctx_result["status"]:
         ctx_result["message"] = result.get_message()
@@ -115,6 +121,8 @@ def display_artifacts(provides, all_app_runs, context):
                     data["masked_url"] = mask_string(data["url"])
                 if "file" in data:
                     data["masked_file"] = mask_string(data["source_file"])
-                results.append({"param": result.get_param(), "data": data, "summary": result.get_summary()})
+                results.append(
+                    {"param": result.get_param(), "data": data, "summary": result.get_summary()}
+                )
 
     return "lastline_display_artifacts.html"
