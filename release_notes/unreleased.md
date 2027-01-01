@@ -1,3 +1,5 @@
-# Bug Fixes
+# Breaking Changes
 
-* Fix Lastline client startup when Python lacks `cgi` or `future`, preserving attachment and response handling.
+# Features
+
+# Bug Fixes
