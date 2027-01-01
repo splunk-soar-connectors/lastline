@@ -1,7 +1,7 @@
 # Lastline
 
 Publisher: Splunk Community <br>
-Connector Version: 3.1.2 <br>
+Connector Version: 3.2.0 <br>
 Product Vendor: Lastline <br>
 Product Name: Lastline <br>
 Minimum Product Version: 6.1.0
