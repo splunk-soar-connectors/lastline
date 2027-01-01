@@ -73,8 +73,8 @@ API, and it can be used to experiment with the API for analyzing files or URLs. 
 refer to the :ref:`API Client Shell documentation <analysis_client_shell>`.
 """
 
-import cgi
 import collections
+import configparser
 import datetime
 import hashlib
 import http.client
@@ -88,21 +88,6 @@ import time
 
 import requests
 import simplejson
-from future import standard_library
-from future import utils as future_utils
-
-standard_library.install_aliases()
-
-try:
-    # python-future tries to use the backported configparser module that it provides.
-    # However, existing libraries that pass ConfigParser objects to this module have compatibility
-    # issues, e.g. raising ConfigParser exceptions that configparser cannot catch.
-    # To avoid this we continue to use ConfigParser on python 2 and configparser on python 3.
-    # Note that usages of configparser must be forward compatible with python 3's configparser,
-    # in order to maintain cross-compatibility between python 2 and python 3.
-    import ConfigParser as configparser
-except ImportError:
-    import configparser
 
 try:
     from llapi_client import get_proxies_from_config, llpcap_apiclient
@@ -386,6 +371,30 @@ class AuthenticationError(AnalysisAPIError):
         AnalysisAPIError.__init__(self, msg, error_code)
 
 
+def _parse_content_disposition(header):
+    """Parse disposition parameters with the legacy Content-Disposition semantics."""
+    parts = []
+    start = 0
+    quoted = False
+    for index, char in enumerate(header):
+        if char == '"' and (index == start or header[index - 1] != "\\"):
+            quoted = not quoted
+        elif char == ";" and not quoted:
+            parts.append(header[start:index].strip())
+            start = index + 1
+    parts.append(header[start:].strip())
+
+    params = {}
+    for part in parts[1:]:
+        name, separator, value = part.partition("=")
+        if separator:
+            value = value.strip()
+            if len(value) >= 2 and value[0] == value[-1] == '"':
+                value = value[1:-1].replace("\\\\", "\\").replace('\\"', '"')
+            params[name.strip().lower()] = value
+    return parts[0], params
+
+
 class NamedStringIO(io.BytesIO):
     """
     A wrapper around BytesIO to make it look more like a real file-stream.
@@ -595,13 +604,12 @@ class TaskCompletion:
                     break
                 after = last_ts
 
-        except (KeyError, ValueError, TypeError, AttributeError):
-            # attributeError needed in case iteritems is missing (not a dict)
-            # let's give it the trace of the original exception, so we know
-            # what the specific problem is!
-            future_utils.raise_with_traceback(
-                InvalidAnalysisAPIResponse("Unable to parse response to get_completed()")
+        except (KeyError, ValueError, TypeError, AttributeError) as error:
+            # Preserve the original traceback and implicit exception context.
+            response_error = InvalidAnalysisAPIResponse(
+                "Unable to parse response to get_completed()"
             )
+            raise response_error.with_traceback(error.__traceback__)  # noqa: B904
 
 
 class SubmissionTracker:
@@ -889,7 +897,7 @@ class AnalysisClientBase:
         if base_str is None:
             return None
 
-        if isinstance(base_str, future_utils.text_type):
+        if isinstance(base_str, str):
             base_str = base_str.encode("utf-8")
 
         return io.BytesIO(base_str)
@@ -3757,7 +3765,7 @@ class AnalysisClient(AnalysisClientBase):
             if content_disposition:
                 # Always returns a couple type, params even if
                 # no parameters are provided or the string is empty
-                disp_type, disp_params = cgi.parse_header(content_disposition)
+                disp_type, disp_params = _parse_content_disposition(content_disposition)
                 if disp_type:
                     disposition = {"type": disp_type.lower(), "params": disp_params}
 
