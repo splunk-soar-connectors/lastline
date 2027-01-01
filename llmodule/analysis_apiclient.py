@@ -1,4 +1,4 @@
-# File: analysis_apiclient.py
+# This source file is analysis_apiclient.py.
 #
 # Copyright (c) 2015-2026 Splunk Inc.
 #

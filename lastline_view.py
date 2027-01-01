@@ -1,4 +1,4 @@
-# File: lastline_view.py
+# This source file is lastline_view.py.
 #
 # Copyright (c) 2015-2026 Splunk Inc.
 #

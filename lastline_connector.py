@@ -1,4 +1,4 @@
-# File: lastline_connector.py
+# This source file is lastline_connector.py.
 #
 # Copyright (c) 2015-2026 Splunk Inc.
 #
