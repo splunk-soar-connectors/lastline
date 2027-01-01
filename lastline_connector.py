@@ -81,12 +81,12 @@ class LastlineConnector(BaseConnector):
         score = None
         try:
             score = response["data"]["tasks"][0]["score"]
-        except:
+        except BaseException:
             pass
 
         try:
             score = response["data"]["score"]
-        except:
+        except BaseException:
             pass
         if score is not None:
             report["score"] = score
@@ -94,12 +94,12 @@ class LastlineConnector(BaseConnector):
         sha1 = None
         try:
             sha1 = response["data"]["tasks"][0]["file_sha1"]
-        except:
+        except BaseException:
             pass
 
         try:
             sha1 = response["data"]["analysis_subject"]["sha1"]
-        except:
+        except BaseException:
             pass
 
         if sha1:
@@ -109,7 +109,7 @@ class LastlineConnector(BaseConnector):
 
         try:
             mime_type = response["data"]["analysis_subject"]["mime_type"]
-        except:
+        except BaseException:
             pass
 
         if mime_type:
@@ -119,7 +119,7 @@ class LastlineConnector(BaseConnector):
 
         try:
             malicious_activity = response["data"]["malicious_activity"]
-        except:
+        except BaseException:
             pass
 
         if malicious_activity:
@@ -133,7 +133,7 @@ class LastlineConnector(BaseConnector):
 
         try:
             threat = response["data"]["threat"]
-        except:
+        except BaseException:
             pass
 
         if threat:
@@ -143,7 +143,7 @@ class LastlineConnector(BaseConnector):
 
         try:
             threat_class = response["data"]["threat_class"]
-        except:
+        except BaseException:
             pass
 
         if threat_class:
@@ -154,7 +154,7 @@ class LastlineConnector(BaseConnector):
                 report[consts.ANALYSIS_KEY]["subject"]["url"] = response["data"][
                     "analysis_subject"
                 ]["url"]
-            except:
+            except BaseException:
                 self.debug_print("Exception in setting url")
 
     def _poll_task_status(self, task_id, action_result, task_start_time=None):
@@ -221,7 +221,7 @@ class LastlineConnector(BaseConnector):
         if self._is_url_detonation:
             try:
                 return "url", report[consts.ANALYSIS_KEY]["subject"]["url"]
-            except:
+            except BaseException:
                 return "url", "Unknown"
 
         else:
@@ -435,7 +435,7 @@ class LastlineConnector(BaseConnector):
 
         try:
             payload = open(file_info["path"], "rb")
-        except:
+        except BaseException:
             return action_result.set_status(
                 phantom.APP_ERROR, f'File not found in vault ("{vault_id}")'
             )
@@ -579,7 +579,7 @@ class LastlineConnector(BaseConnector):
                     )[-1]
                     artifact["source_file"] = source_file
                     report_subject = source_file
-            except:
+            except BaseException:
                 pass
 
             file_name = f"{report_subject}_{task_id}_{self.get_app_run_id()}_{file_name}"

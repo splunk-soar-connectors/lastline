@@ -39,21 +39,21 @@ def parse_report(report):
             file_name = subject["overview"]["process"]["executable"]["static_pe_information"][
                 "original_filename"
             ]
-        except:
+        except BaseException:
             pass
 
         if not file_name:
             try:
                 file_name = subject["overview"]["process"]["executable"]["abs_path"]
                 file_name = file_name.split("\\")[-1]
-            except:
+            except BaseException:
                 pass
 
         if not file_name:
             try:
                 file_name = subject["overview"]["process"]["executable"]["filename"]
                 file_name = file_name.split("\\")[-1]
-            except:
+            except BaseException:
                 pass
 
         if not file_name:
@@ -63,7 +63,7 @@ def parse_report(report):
 
         try:
             pid = subject["overview"]["process"]["process_id"]
-        except:
+        except BaseException:
             pid = "Unknown"
             pass
 
